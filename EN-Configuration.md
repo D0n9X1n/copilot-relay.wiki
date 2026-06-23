@@ -18,6 +18,8 @@ claudeSetup: true
 logLevel: info
 logRetentionDays: 3
 thinkEffort: xhigh
+upstreamTimeoutSeconds: 180
+webSearchBackend:
 gptModel: gpt-5.5
 opusModel: claude-opus-4.8
 ```
@@ -33,6 +35,8 @@ opusModel: claude-opus-4.8
 | `logLevel` | One of `error`, `info`, `debug`. Any other value fails startup. |
 | `logRetentionDays` | Days to keep normal `.log` files under `~/.copilot-relay/logs/`. |
 | `thinkEffort` | Default upstream reasoning effort: `none`, `low`, `medium`, `high`, `xhigh`. |
+| `upstreamTimeoutSeconds` | Max seconds one Claude request can wait for upstream Copilot calls. Default: `180`. |
+| `webSearchBackend` | Optional Copilot Responses model for bridge-managed WebSearch. Empty uses `gptModel`. |
 | `gptModel` | Upstream model for non-Opus requests. |
 | `opusModel` | Upstream model for requested models containing `opus`. |
 
@@ -42,7 +46,9 @@ Hot-reloaded:
 
 - `logLevel`
 - `thinkEffort`
+- `upstreamTimeoutSeconds`
 - `copilotBaseUrl`
+- `webSearchBackend`
 - `gptModel`
 - `opusModel`
 - `claudeSetup`
@@ -84,4 +90,3 @@ GitHub Copilot with your cached GitHub/Copilot tokens, not with Claude's token.
 
 `github_token` is the login source. `copilot_token.json` is a short-lived Copilot
 bearer-token cache with refresh metadata.
-

@@ -18,6 +18,8 @@ claudeSetup: true
 logLevel: info
 logRetentionDays: 3
 thinkEffort: xhigh
+upstreamTimeoutSeconds: 180
+webSearchBackend:
 gptModel: gpt-5.5
 opusModel: claude-opus-4.8
 ```
@@ -33,6 +35,8 @@ opusModel: claude-opus-4.8
 | `logLevel` | 只能是 `error`、`info`、`debug`。其他值会导致启动失败。 |
 | `logRetentionDays` | `~/.copilot-relay/logs/` 下普通 `.log` 文件保留天数。 |
 | `thinkEffort` | 默认上游推理强度：`none`、`low`、`medium`、`high`、`xhigh`。 |
+| `upstreamTimeoutSeconds` | 单个 Claude 请求等待上游 Copilot 调用的最长秒数，默认 `180`。 |
+| `webSearchBackend` | bridge-managed WebSearch 使用的 Copilot Responses 模型；留空使用 `gptModel`。 |
 | `gptModel` | 非 Opus 请求使用的上游模型。 |
 | `opusModel` | 请求模型名包含 `opus` 时使用的上游模型。 |
 
@@ -42,7 +46,9 @@ opusModel: claude-opus-4.8
 
 - `logLevel`
 - `thinkEffort`
+- `upstreamTimeoutSeconds`
 - `copilotBaseUrl`
+- `webSearchBackend`
 - `gptModel`
 - `opusModel`
 - `claudeSetup`
@@ -84,4 +90,3 @@ ANTHROPIC_AUTH_TOKEN=<dummy local token>
 
 `github_token` 是登录来源。`copilot_token.json` 是短期 Copilot bearer token
 缓存和刷新元数据。
-
