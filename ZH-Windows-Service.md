@@ -79,9 +79,9 @@ Windows 就停掉任务），`DisallowStartIfOnBatteries` 也默认为 `true`（
 **直接执行 `node.exe`** 而不是套一层 `powershell.exe`。npm 在 Windows 上全局安装会生成
 `.cmd`、`.ps1` 和 shell 三种垫片，`(Get-Command copilot-relay).Source` 指向的就是其中之
 一。垫片会让 `cmd.exe`/`powershell.exe` 成为父进程、`node.exe` 成为子进程，于是任务计划
-程序监督的是外壳而不是 relay 本身。中间那层 shell 退出后，进程树终止并不可靠，
-`Stop-ScheduledTask` 可能杀不掉 relay。直接调 `node dist\main.js start`，relay 就是任务
-自己的进程，启停一一对应。
+程序监督的是外壳而不是 relay 本身。微软只说明任务会被「停止」，并未定义这个停止在进程树
+上能走多深，所以更稳妥的做法是根本不产生进程树：直接调 `node dist\main.js start`，relay
+就是任务自己的进程，启停一一对应，不依赖任何关于进程树行为的假设。
 
 **`-RestartCount 10`、间隔 1 分钟** 限制重试次数。这些设置属于 `RestartOnFailure`，
 **只在任务失败时生效** —— 进程以 `0` 退出算正常结束，所以正常的 `copilot-relay stop`
