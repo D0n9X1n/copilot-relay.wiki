@@ -76,12 +76,19 @@ Windows 就停掉任务），`DisallowStartIfOnBatteries` 也默认为 `true`（
 注意 `-DisallowStartIfOnBatteries` **不是** cmdlet 参数 —— 那是底层 XML 属性的名字。把它
 传给 `New-ScheduledTaskSettingsSet` 没有任何作用，应该用 `-AllowStartIfOnBatteries`。
 
-**直接执行 `node.exe`** 而不是套一层 `powershell.exe`。npm 在 Windows 上全局安装会生成
-`.cmd`、`.ps1` 和 shell 三种垫片，`(Get-Command copilot-relay).Source` 指向的就是其中之
-一。垫片会让 `cmd.exe`/`powershell.exe` 成为父进程、`node.exe` 成为子进程，于是任务计划
-程序监督的是外壳而不是 relay 本身。微软只说明任务会被「停止」，并未定义这个停止在进程树
-上能走多深，所以更稳妥的做法是根本不产生进程树：直接调 `node dist\main.js start`，relay
-就是任务自己的进程，启停一一对应，不依赖任何关于进程树行为的假设。
+**直接执行 `node.exe`**，而不是把任务的程序设成 `powershell.exe`。微软的文档写明，停止
+任务「只会停止由计划任务启动的那个程序的实例。要停止其他进程，必须使用 TaskKill 命令」。
+也就是说，停止操作可靠覆盖的是**任务的程序本身** —— 那个程序再启动的东西，都属于文档里
+说的「其他进程」。
+
+如果任务的程序是 `powershell.exe`，relay 就是它的子进程，而停止任务并没有被文档保证能
+覆盖到 relay。直接调 `node dist\main.js start`，relay 就是任务自己的程序，停止操作正好
+覆盖你想停的那个东西。
+
+（npm 在 Windows 上全局安装会生成无扩展名、`.cmd` 和 `.ps1` 三种垫片，
+`(Get-Command copilot-relay).Source` 指向的就是其中之一。`.ps1` 垫片是脚本而不是独立
+进程 —— 它在调用它的 PowerShell 宿主里运行并从那里启动 node —— 所以多出来的那一层来自
+「把 `powershell.exe` 设成任务的程序」这个选择，而不是垫片本身。）
 
 **`-RestartCount 10`、间隔 1 分钟** 限制重试次数。这些设置属于 `RestartOnFailure`，
 **只在任务失败时生效** —— 进程以 `0` 退出算正常结束，所以正常的 `copilot-relay stop`

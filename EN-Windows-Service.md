@@ -82,15 +82,22 @@ Note that `-DisallowStartIfOnBatteries` is **not** a cmdlet parameter — it is 
 name of the underlying XML property. Passing it to `New-ScheduledTaskSettingsSet`
 does nothing useful; use `-AllowStartIfOnBatteries`.
 
-**Executing `node.exe` directly** rather than wrapping in `powershell.exe`.
-npm's global install on Windows creates `.cmd`, `.ps1`, and shell shims, and
-`(Get-Command copilot-relay).Source` resolves to one of those. A shim makes
-`cmd.exe`/`powershell.exe` the parent and `node.exe` a child, so Task Scheduler
-supervises the wrapper rather than the relay itself. Microsoft documents that a
-task is "stopped" but does not specify how far down a process tree that reaches,
-so the safe structure is to not have a tree: calling `node dist\main.js start`
-makes the relay the task's own process, and start/stop map 1:1 to it with no
-assumption about tree-walking behavior.
+**Executing `node.exe` directly** rather than making the task's program
+`powershell.exe`. Microsoft documents that stopping a task "stops only the
+instances of a program started by a scheduled task. To stop other processes, you
+must use the TaskKill command." So the task's program is what a stop reliably
+covers — anything that program launched is one of the "other processes."
+
+If the task's program is `powershell.exe`, the relay is a child of it, and
+stopping the task is not documented to reach the relay. Calling
+`node dist\main.js start` makes the relay the task's own program, so a stop
+covers exactly the thing you want stopped.
+
+(npm's global install on Windows creates extensionless, `.cmd`, and `.ps1` shims,
+and `(Get-Command copilot-relay).Source` resolves to one of those. The `.ps1`
+shim is a script rather than a separate process — it runs in the calling host and
+launches node from there — so the extra layer comes from choosing `powershell.exe`
+as the task's program, not from the shim itself.)
 
 **`-RestartCount 10` at 1-minute intervals** bounds retries. These settings live
 under `RestartOnFailure` and apply **only when the task fails** — a process
