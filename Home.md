@@ -1,5 +1,14 @@
 # copilot-relay Wiki
 
+> **Edit these pages in [`wiki/`](https://github.com/D0n9X1n/copilot-relay/tree/main/wiki) in the code repo, not here.**
+> This tab is published automatically from that folder on every merge to `main`,
+> so edits made in the browser editor are overwritten on the next publish.
+> Keeping the source in the repo means a doc change is reviewed in the same pull
+> request as the code it describes.
+>
+> **请在代码仓库的 [`wiki/`](https://github.com/D0n9X1n/copilot-relay/tree/main/wiki) 目录下修改，不要直接在这里编辑。**
+> 本页面由该目录在每次合并到 `main` 时自动发布，浏览器里的改动会在下次发布时被覆盖。
+
 Choose a language:
 
 ## English

@@ -78,8 +78,45 @@ sudo loginctl enable-linger "$USER"
 
 ## 如何确认它真的能用
 
-三层检查。每一层证明的东西都比上一层更多，而**前两层在一个根本无法处理任何请求的
-relay 上也会通过。**
+### 最快的办法
+
+```sh
+copilot-relay status
+```
+
+```text
+copilot-relay 0.2.5
+  process    running (pid 93744, up 1h 16m)
+  listening  http://127.0.0.1:4142
+  health     ok (9ms)
+  models     gpt-5.6-sol[1m], claude-opus-5
+  upstream   not checked (use --deep)
+  log        ~/.copilot-relay/logs/copilot-relay.2026-07-25.log
+  config     ~/.copilot-relay/config.yaml (logLevel=info, thinkEffort=max)
+```
+
+加上 `--deep` 会额外发一个真实请求经由 Copilot 走一遍 —— 这是唯一能证明 relay 真的可以
+为 Claude Code 服务的检查。它会消耗少量 token，所以默认不做：
+
+```sh
+copilot-relay status --deep
+```
+
+```text
+  upstream   ok (1191ms) — end-to-end Copilot round trip
+```
+
+退出码便于脚本使用：`0` 运行中，`1` 未运行，`2` 运行中但 `--deep` 失败。`--json` 输出
+机器可读格式。因此它可以直接写进 unit 文件：
+
+```ini
+ExecStartPost=/usr/bin/env copilot-relay status
+```
+
+### 手动执行这三层
+
+`status` 已经替你跑了这三层。理解它们仍然有价值，因为**前两层在一个根本无法处理任何请求
+的 relay 上也会通过** —— 在没有装 CLI 的机器上排查时也用得上。
 
 ### 第一层 —— 进程还活着吗？
 

@@ -85,8 +85,48 @@ sudo loginctl enable-linger "$USER"
 
 ## Verifying it actually works
 
-Three layers. Each proves strictly more than the one before it, and **the first
-two pass on a relay that cannot serve a single request.**
+### The quick answer
+
+```sh
+copilot-relay status
+```
+
+```text
+copilot-relay 0.2.5
+  process    running (pid 93744, up 1h 16m)
+  listening  http://127.0.0.1:4142
+  health     ok (9ms)
+  models     gpt-5.6-sol[1m], claude-opus-5
+  upstream   not checked (use --deep)
+  log        ~/.copilot-relay/logs/copilot-relay.2026-07-25.log
+  config     ~/.copilot-relay/config.yaml (logLevel=info, thinkEffort=max)
+```
+
+Add `--deep` to also send a real request through Copilot — the only check that
+proves the relay can serve Claude Code. It spends a few tokens, which is why it
+is opt-in:
+
+```sh
+copilot-relay status --deep
+```
+
+```text
+  upstream   ok (1191ms) — end-to-end Copilot round trip
+```
+
+Exit codes, for scripting: `0` running, `1` not running, `2` running but the
+deep check failed. `--json` emits machine-readable output. That makes it usable
+directly in a unit:
+
+```ini
+ExecStartPost=/usr/bin/env copilot-relay status
+```
+
+### The three layers, by hand
+
+`status` runs these for you. They are worth understanding, because **the first
+two pass on a relay that cannot serve a single request** — and worth having when
+you are debugging from a machine without the CLI.
 
 ### Layer 1 — is the process alive?
 
