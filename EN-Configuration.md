@@ -85,7 +85,8 @@ GitHub Copilot with your cached GitHub/Copilot tokens, not with Claude's token.
   config.yaml
   github_token
   copilot_token.json
-  logs/copilot-relay.log
+  logs/copilot-relay.2026-07-25.log   <- active, rotates at local midnight
+  logs/copilot-relay.2026-07-24.log
 ```
 
 `github_token` is the login source. `copilot_token.json` is a short-lived Copilot

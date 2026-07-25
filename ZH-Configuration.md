@@ -85,7 +85,8 @@ ANTHROPIC_AUTH_TOKEN=<dummy local token>
   config.yaml
   github_token
   copilot_token.json
-  logs/copilot-relay.log
+  logs/copilot-relay.2026-07-25.log   <- 当前文件，本地零点轮转
+  logs/copilot-relay.2026-07-24.log
 ```
 
 `github_token` 是登录来源。`copilot_token.json` 是短期 Copilot bearer token

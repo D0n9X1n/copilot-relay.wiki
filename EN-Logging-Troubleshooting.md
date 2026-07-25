@@ -1,16 +1,32 @@
 # Logs and troubleshooting
 
-Main log file:
+The active log file carries the local date and rotates at local midnight:
 
 ```text
-~/.copilot-relay/logs/copilot-relay.log
+~/.copilot-relay/logs/copilot-relay.2026-07-25.log
 ```
 
-Follow logs:
+Files older than `logRetentionDays` (default 3) are deleted automatically.
+
+Follow today's log:
 
 ```sh
-tail -f ~/.copilot-relay/logs/copilot-relay.log
+tail -f ~/.copilot-relay/logs/copilot-relay.$(date +%F).log
 ```
+
+Search every retained day with the glob:
+
+```sh
+grep -n "request_id=" ~/.copilot-relay/logs/copilot-relay.*.log
+```
+
+Every entry is a single line, including error entries carrying full
+request/response context — so `grep` returns the whole entry rather than a
+fragment of it.
+
+If you upgraded from before v0.2.3, an undated `copilot-relay.log` may still be
+present. It is the old single log file; it ages out on its own and nothing writes
+to it any more.
 
 ## Log levels
 
@@ -27,11 +43,11 @@ Invalid values such as `warn`, `trace`, or `silent` fail startup.
 ## Useful searches
 
 ```sh
-grep -n "Startup preflight failed" ~/.copilot-relay/logs/copilot-relay.log
-grep -n "Failed to create" ~/.copilot-relay/logs/copilot-relay.log
-grep -n "Failed to refresh Copilot token" ~/.copilot-relay/logs/copilot-relay.log
-grep -n "Model request" ~/.copilot-relay/logs/copilot-relay.log
-grep -n "Copilot POST" ~/.copilot-relay/logs/copilot-relay.log
+grep -n "Startup preflight failed" ~/.copilot-relay/logs/copilot-relay.*.log
+grep -n "Failed to create" ~/.copilot-relay/logs/copilot-relay.*.log
+grep -n "Failed to refresh Copilot token" ~/.copilot-relay/logs/copilot-relay.*.log
+grep -n "Model request" ~/.copilot-relay/logs/copilot-relay.*.log
+grep -n "Copilot POST" ~/.copilot-relay/logs/copilot-relay.*.log
 ```
 
 ## Startup failed
@@ -80,7 +96,7 @@ The matching `error` line includes full context in the same log file:
 Search:
 
 ```sh
-grep -n "Failed to create" ~/.copilot-relay/logs/copilot-relay.log
+grep -n "Failed to create" ~/.copilot-relay/logs/copilot-relay.*.log
 ```
 
 ## Wrong model or effort
@@ -94,8 +110,8 @@ logLevel: debug
 Search:
 
 ```sh
-grep -n "Model request" ~/.copilot-relay/logs/copilot-relay.log
-grep -n "effective_think_effort" ~/.copilot-relay/logs/copilot-relay.log
+grep -n "Model request" ~/.copilot-relay/logs/copilot-relay.*.log
+grep -n "effective_think_effort" ~/.copilot-relay/logs/copilot-relay.*.log
 ```
 
 Check:
@@ -126,7 +142,7 @@ If the numbers are close, the delay is upstream/model latency.
 Check:
 
 ```sh
-grep -n "Using cached Copilot token\|Next Copilot token refresh\|Failed to refresh Copilot token" ~/.copilot-relay/logs/copilot-relay.log
+grep -n "Using cached Copilot token\|Next Copilot token refresh\|Failed to refresh Copilot token" ~/.copilot-relay/logs/copilot-relay.*.log
 ```
 
 If refresh repeatedly fails, run:
