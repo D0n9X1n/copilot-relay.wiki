@@ -21,6 +21,8 @@ a service, and working on it. Every page exists in English and 中文.
 
 - [How copilot-relay works](EN-How-It-Works) — the short version
 - [Configuration](EN-Configuration) — every key, hot reload vs restart
+- [Commands](EN-Commands) — every command, its options and exit codes
+- [Prompt caching](EN-Prompt-Caching) — what Copilot caches, what the relay sends, measuring the hit rate
 - [Logs and troubleshooting](EN-Logging-Troubleshooting) — log format, grep recipes, failure modes
 
 **Running it as a long-lived background service** — setup, verification, shutdown:
@@ -46,6 +48,8 @@ the platform's own restart policy.
 
 - [运行原理](ZH-How-It-Works) —— 简版说明
 - [配置说明](ZH-Configuration) —— 每个配置键、热重载与需要重启
+- [命令](ZH-Commands) —— 每个命令、它的选项与退出码
+- [Prompt 缓存](ZH-Prompt-Caching) —— Copilot 缓存什么、中继发送什么、如何测量命中率
 - [日志与问题排查](ZH-Logging-Troubleshooting) —— 日志格式、grep 配方、故障模式
 
 **后台长期运行** —— 注册、验证、停止：
