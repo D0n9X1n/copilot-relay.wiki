@@ -16,6 +16,7 @@ src/
   restart.ts                  stop + start
   status.ts                   检测、健康探测、--deep、--json、退出码
   auth.ts                     GitHub device login 命令
+  setup.ts                    setup 命令：Claude Code CLI/app、Codex CLI/app
   replay.ts                   replayCapture：校验捕获，用当前 handler 离线重放
 
   routes/claude.ts            POST /v1/messages、count_tokens、GET /v1/models
@@ -24,6 +25,7 @@ src/
   codex/
     request.ts                Codex 模型选择、Copilot 字段改写、x-initiator
     messages.ts               Claude 模型的 Responses <-> Claude Messages 翻译
+    item-ids.ts               流式 GPT 回答中每个输出项使用同一个 id
     catalog.ts                Codex 读取的两个模型的目录（model_catalog_json）
     setup.ts                  codexSetup：start 时写目录文件并修改 config.toml
     thinking.ts               reasoning 项 encrypted_content 中携带的 Claude 思考
@@ -607,6 +609,12 @@ Copilot 自身错误信息列出的等级，即 `none` 到 `max`。同样的探�
 handler。Codex 一读到 `response.completed` 就关闭流，比 Copilot 结束响应体略早，所以已完成
 的 Codex 请求常被记录为 `body=cancelled`，同时带有 `response_status=completed terminal=true`。
 
+**每项一个 id。** Copilot 的 `/responses` SSE 在每个事件中给同一个输出项一个新的不透明 id。
+对流式 GPT 回答，`StableItemIds`（`src/codex/item-ids.ts`）把 `item_id`、`item.id` 和终止
+`response.output` 中的 id 改写为该输出位置 `response.output_item.added` 的 id；Codex app 按 id
+区分项目，否则会把流式文本和完成的项目分别显示。帧按空行跨 chunk 切分，事件的多行 `data:` 按 SSE
+规定合并，不需要改动的帧逐字节原样传递。
+
 **Claude 模型。** `toClaudeRequest` 和 `toCodexEvents`（`src/codex/messages.ts`）把发给
 `claude-*` 模型的 Codex 请求翻译成原生 Messages 请求，经 `createNativeMessages` 发送，再把
 Claude 的流翻译回 Responses 事件。`instructions` 和开头的 developer 消息成为 `system`；之后的
@@ -1184,7 +1192,7 @@ npm run build
 ### 重定向 home 目录
 
 npm 测试脚本在 **`tsx` 及任何源码 import 之前**预载 `scripts/test-bootstrap.mjs`。
-它给每个测试进程分配私有 `HOME`、`USERPROFILE`、`CODEX_HOME`（其中不存在的 `.codex`，所以
+它给每个测试进程分配私有 `HOME`、`USERPROFILE`、`CLAUDE_CONFIG_DIR`、`CODEX_HOME`（其中不存在的 `.codex`，所以
 `codexSetup` 会跳过）和临时根目录，退出时只清理自己拥有
 的目录。静态 import 也因此受保护；单独跑某个测试时同样使用该预载。
 
