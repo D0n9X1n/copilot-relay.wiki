@@ -19,11 +19,9 @@
 - [Prompt caching](EN-Prompt-Caching)
 - [Logs and troubleshooting](EN-Logging-Troubleshooting)
 
-**Run as a service**
+**Run in the background**
 
-- [macOS LaunchAgent](EN-macOS-LaunchAgent)
-- [Linux systemd](EN-Linux-systemd)
-- [Windows Task Scheduler](EN-Windows-Service)
+- [Run in the background](EN-Background)
 
 **How it works inside**
 
@@ -57,11 +55,9 @@
 - [Prompt 缓存](ZH-Prompt-Caching)
 - [日志与问题排查](ZH-Logging-Troubleshooting)
 
-**后台服务**
+**后台运行**
 
-- [macOS LaunchAgent](ZH-macOS-LaunchAgent)
-- [Linux systemd](ZH-Linux-systemd)
-- [Windows 任务计划程序](ZH-Windows-Service)
+- [在后台运行](ZH-Background)
 
 **内部原理**
 
